@@ -6,7 +6,7 @@ One place for the coding rules and the agent skills that enforce them, shared by
 
 ```
 code-standards/
-  SETUP.md                   # agent-facing: how to install into a project
+  SETUP.md                   # agent-facing: detect, ask, install, verify
   UPDATE.md                  # agent-facing: check for and apply updates
   COMMITS.md                 # commit message format, any language
   scripts/check-update.sh    # read-only: is the project behind upstream?
@@ -26,6 +26,10 @@ code-standards/
     commit/SKILL.md          # review, fix, split, commit
   templates/
     STANDARDS.local.md       # per-project facts and overrides
+    rust/                    # rustfmt, clippy, taplo (managed); lints, toolchain,
+                             #   justfile, deny (starting points)
+    githooks/commit-msg      # S-COMMITS hook (managed)
+    github/ci.yml            # CI workflow, starting point (public projects only)
 ```
 
 ## Use in a project
@@ -34,7 +38,9 @@ code-standards/
 git submodule add git@github.com:vincbro/code-standards.git code-standards
 ```
 
-Then ask your agent to follow `code-standards/SETUP.md`. It copies the two skills into its own skills folder (`.claude/skills/`, `.codex/skills/`, …). The copies hold no rules: they point at `code-standards/`, so bumping the submodule updates the rules everywhere. Only a change to a skill itself needs a re-copy. Every `review` checks for a newer version and offers to update (`UPDATE.md`); it never applies one on its own.
+Then ask your agent to follow `code-standards/SETUP.md`. It detects what the repo already shows, asks the rest in two short question batches (languages, public or private, license, commit hook, and only what is still open), prints its plan, then installs and runs `just check`. It copies the two skills into its own skills folder (`.claude/skills/`, `.codex/skills/`, …). The copies hold no rules: they point at `code-standards/`, so bumping the submodule updates the rules everywhere. Only a change to a skill itself needs a re-copy. Every `review` checks for a newer version and offers to update (`UPDATE.md`); it never applies one on its own.
+
+The rules are enforced by config, not goodwill. The agent copies the Rust tooling from `templates/` (`SETUP.md` step 5b): `rustfmt.toml`, `clippy.toml` and `taplo.toml` are *managed*, so every project formats and lints the same, and `just standards` (part of `just check` and CI) fails when a project's copy drifts. The lint table, toolchain pin, `justfile`, `deny.toml` and CI workflow are starting points the project then owns.
 
 Project-specific facts (the gate command, hot paths, known problems, overrides) live in the project's `STANDARDS.local.md`, never in this repo.
 
@@ -48,4 +54,5 @@ The router holds no rules, so nothing else changes.
 ## Rules for the rules
 
 - Every rule has a permanent id (`S-…`, `P-…`, `T-…`, `W-…`), a reason and an *Enforced* line. Never renumber or reuse an id: reviews cite them.
+- A rule that a tool can enforce gets its config in `templates/`, and its *Enforced* line names the setting. Changing a managed template changes every project at its next update.
 - Nothing project-specific goes in here. Examples that name a real project's types are fine as illustrations.
