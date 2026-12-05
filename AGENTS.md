@@ -6,6 +6,7 @@ How to work in any project that mounts these standards. Read it before starting 
 
 | When you are | Read |
 |---|---|
+| designing, changing or reviewing anything | [PLANNING.md](PLANNING.md), then the project's `TODO.md` |
 | writing or reviewing code | `<language>/` (`rust/`, `typescript/`, `swift/`) and [DESIGN.md](DESIGN.md) |
 | adding or changing a test | [TESTING.md](TESTING.md) |
 | adding a command, script or git hook | [tooling/JUST.md](tooling/JUST.md) |
@@ -20,6 +21,12 @@ How to work in any project that mounts these standards. Read it before starting 
 Nothing is set in stone. When something feels off, propose the right end state, even a large rewrite, instead of a patch on a structure that will be outgrown. Propose it; don't do it unasked.
 
 *Why:* patches on the wrong shape cost more with every change. *Enforced:* review.
+
+### A-PLAN: Work with the plan in mind
+
+Read `TODO.md` before you design or change something, so the work fits what comes next, and write agreed decisions into it ([PLANNING.md](PLANNING.md)).
+
+*Why:* the future of the project is part of the requirements. *Enforced:* review.
 
 ### A-NAMING: Naming is a conversation
 

@@ -11,7 +11,9 @@ You judge whether the code is in the right place and easy to read. Written style
 
 ## 1. Read the intent
 
-Read `code-standards/DESIGN.md` and `code-standards/TESTING.md` in full, then the project's README, its `STANDARDS.local.md` and whatever plan the change follows. The project's stated architecture comes first.
+Read `code-standards/DESIGN.md` and `code-standards/TESTING.md` in full, then the project's README and its `STANDARDS.local.md`. The project's stated architecture comes first.
+
+Read `code-standards/PLANNING.md` and then the project's `TODO.md`, as PLAN-READ says, along with any other plan the change follows. Judge the code for where the project is going, not only for what it does today.
 
 ## 2. Scope
 
@@ -33,9 +35,11 @@ Go through `DESIGN.md` (ownership, data, reuse and size, readability), then `TES
 
 Is there a concrete alternative? What does it cost? What is the case for leaving it? Drop it if the alternative isn't clearly better.
 
+Then check it against `TODO.md` (PLAN-DELIBERATE): drop it if the plan chose this on purpose, and drop or change an alternative that would block a planned item. Look the other way too: does the change make a planned item harder?
+
 ## 7. Report
 
-State the scope, then the ownership table, then at most a handful of findings, biggest first, numbered:
+State the scope, the plan items that applied (and any finding they ruled out, in a line each), then the ownership table, then at most a handful of findings, biggest first, numbered:
 
 ```
 src/app.rs:120  D-OWNER

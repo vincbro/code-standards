@@ -20,6 +20,7 @@ project/
   .claude/skills/            # review and commit skills (copies that point at code-standards/)
   code-standards/            # git submodule
   AGENTS.md                  # tells an agent what to read first
+  TODO.md                    # planned work, in order; reviews read it
   STANDARDS.local.md         # this project's gate, hot paths, overrides
   README.md                  # what it is, how to try it, how it works
   CONTRIBUTING.md            # setup, just recipes, lints, layout, commits
@@ -108,6 +109,7 @@ Each has one job, and none repeats another:
 | `README.md` | someone deciding whether to use it | what it is, status, how to try it, what works today, how it works |
 | `CONTRIBUTING.md` | someone changing it | setup, the `just` recipes, the layout of the workspace and of the main crate, how lints work, where commit rules live |
 | `AGENTS.md` | an agent starting work | what to read first (CONTRIBUTING, the architecture in README, `STANDARDS.local.md`), the gate, the code-standards paragraph from `SETUP.md` step 5e |
+| `TODO.md` | anyone designing or reviewing | planned work in order, with what was decided and why (`code-standards/PLANNING.md`) |
 | `STANDARDS.local.md` | review and performance work | the gate commands, hot paths, known performance problems, overrides of the shared rules |
 
 `CONTRIBUTING.md` has a **Layout** section like the one in wend's: the crates and what each is for, then the main modules of the library in a line or two each, ending with how a new crate is named and what it inherits. Keep it current when a module moves.

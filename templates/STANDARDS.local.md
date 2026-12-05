@@ -9,6 +9,12 @@ What is specific to this project. The shared rules are in `code-standards/`. Whe
 - **Commit-message check** (takes a message file; leave out if there is none):
 - **Benchmarks** (for P-MEASURE):
 
+## Plan
+
+Where planned work is written, if it isn't only `TODO.md` (see `code-standards/PLANNING.md`). Reviews read it.
+
+-
+
 ## Architecture
 
 The boundaries a design review holds the code to, such as which part may do I/O. Link to the README if it says them.

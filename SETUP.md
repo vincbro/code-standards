@@ -19,7 +19,7 @@ Read the repo and write down these facts. Each one either settles a question in 
 | Visibility | `gh repo view --json visibility -q .visibility` (fall back to asking if `gh` can't tell) |
 | License | `license` in `Cargo.toml`, else a `LICENSE*` file |
 | `rust-version` set? | `[package]` / `[workspace.package]` in `Cargo.toml` |
-| Existing tooling | which of `rustfmt.toml`, `.rustfmt.toml`, `clippy.toml`, `taplo.toml`, `deny.toml`, `rust-toolchain.toml`, `justfile`, `.githooks/`, `.github/workflows/`, `STANDARDS.local.md`, `AGENTS.md` already exist |
+| Existing tooling | which of `rustfmt.toml`, `.rustfmt.toml`, `clippy.toml`, `taplo.toml`, `deny.toml`, `rust-toolchain.toml`, `justfile`, `.githooks/`, `.github/workflows/`, `STANDARDS.local.md`, `AGENTS.md`, `TODO.md` already exist |
 | Agent skills folder | `.claude/skills/` or `.codex/skills/` (default to the agent you are) |
 | Benchmarks | a `benches/` folder, or `[[bench]]` in `Cargo.toml` |
 | Dev processes | binaries that serve or work, `dev` scripts in each `package.json`, services in `compose.yaml` / `docker-compose.yml`, an existing `process-compose.yaml` |
@@ -73,7 +73,7 @@ Copy these four files into the skills folder of the agent you are, **keeping the
 | `code-standards/skills/design/SKILL.md` | `.claude/skills/design/SKILL.md` |
 | `code-standards/skills/commit/SKILL.md` | `.claude/skills/commit/SKILL.md` |
 
-For another agent, use its equivalent folder (for example `.codex/skills/`) and adapt only the frontmatter if its format differs. Don't change the body, and don't copy `scope.md` `DESIGN.md`, `TESTING.md` or any rule file: the skills read those from `code-standards/` in place, so they stay current when the submodule moves.
+For another agent, use its equivalent folder (for example `.codex/skills/`) and adapt only the frontmatter if its format differs. Don't change the body, and don't copy `scope.md`, `DESIGN.md`, `TESTING.md`, `PLANNING.md` or any rule file: the skills read those from `code-standards/` in place, so they stay current when the submodule moves.
 
 Then write the marker `.code-standards-version` next to the installed skills (for Claude Code, `.claude/skills/.code-standards-version`) containing the output of:
 
@@ -116,6 +116,8 @@ TypeScript and Swift have rules and a review procedure but no lint or format tem
 ### d. The local file
 
 If `STANDARDS.local.md` doesn't exist at the project root, copy `code-standards/templates/STANDARDS.local.md` there and fill it in from the project: its gate command (`just check`), its commit-message check (`just commit-msg`, if the hooks were installed), the hot paths and benchmark command from the Performance answer. Leave a section out rather than guessing.
+
+If there is no `TODO.md`, copy `code-standards/templates/TODO.md` to the root and ask the person what is planned; write only what they say (PLAN-WRITE). If plans already live somewhere else (another file, an issue tracker), don't move them: name that place in `STANDARDS.local.md`.
 
 ### e. Point `AGENTS.md` at it
 

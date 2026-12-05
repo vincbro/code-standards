@@ -14,6 +14,8 @@ Read in full before looking at any code:
 
 The files are the source of truth. If this procedure disagrees with them, they win. Never invent a rule: something that looks wrong but no rule covers goes under "Not covered".
 
+**Read the plan.** Before checking anything, read `TODO.md` as `code-standards/PLANNING.md` says (PLAN-READ). What it chose for planned work is not a finding, and a change that blocks a planned item is one (PLAN-DELIBERATE).
+
 ## 2. Scope
 
 Use the scope and file list the caller passed. If a person invoked you directly, resolve the argument as `code-standards/skills/review/scope.md` says. State the scope at the top of the report.

@@ -19,6 +19,8 @@ Run `sh code-standards/scripts/check-update.sh`. `current` and `offline` mean sa
 
 Read `STANDARDS.local.md` at the repo root if it exists. It names the project's gate command, its commit-message check, its hot paths and its overrides. Where it disagrees with `code-standards/`, it wins. If it doesn't exist, say so in the report and go on with the standards as written.
 
+Read `TODO.md` too, as `code-standards/PLANNING.md` says (PLAN-READ), once the scope is known. It applies to every language: pass it on to each language review.
+
 ## 2. Scope
 
 Resolve the argument as `code-standards/skills/review/scope.md` says: nothing is the working tree, `abc123` a commit, `a..b` a range, `..` or `all` the whole codebase, optionally limited by paths. State the resolved scope at the top of the report. If it is empty, say so and stop.
@@ -53,6 +55,7 @@ If a failure is not caused by the change (it fails the same way on a clean check
 
 Combine the findings from every language into one list:
 
+- Drop a finding that `TODO.md` explains as a deliberate choice, and add one for a change that blocks or contradicts a planned item, citing its number (PLAN-DELIBERATE).
 - Merge duplicates: when two reviews flag the same line for related reasons, make one finding that cites both rule ids.
 - Order by how much they matter: build and test failures first, then correctness-adjacent ones (panics, errors), then hot-path performance, then flatness, naming and the rest, comments last.
 - Number them `1.`, `2.`, … across all languages so the person can pick by number.
@@ -67,7 +70,7 @@ src/view/layout.rs:251  S-NAMES-HONEST
   → rename to `row_cursor`
 ```
 
-Then: each language's rule checklist (every rule id with its result), the hot paths the change touches, the tools' results, and "Not covered".
+Then: each language's rule checklist (every rule id with its result), the hot paths the change touches, the tools' results, the plan items that applied (and any finding they ruled out, in a line each), and "Not covered".
 
 ## 7. Ask
 

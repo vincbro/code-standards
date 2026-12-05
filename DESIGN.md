@@ -216,6 +216,8 @@ Metz's fix is to go back: copy it into each caller, delete what each doesn't use
 
 A trait with one implementation, a generic with one type, a config object for one setting, a "manager" around one function.
 
+**Not when:** `TODO.md` plans the second user and this is the seam it needs (`PLAN-DELIBERATE`).
+
 ---
 
 ## Readability

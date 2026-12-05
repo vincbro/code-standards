@@ -7,6 +7,7 @@ One place for the coding rules and the agent skills that enforce them, shared by
 ```
 code-standards/
   AGENTS.md                  # A-… rules: how an agent works, and what to read when
+  PLANNING.md                # PLAN-… rules: TODO.md, and judging code against it
   SETUP.md                   # agent-facing: detect, ask, install, verify
   UPDATE.md                  # agent-facing: check for and apply updates
   COMMITS.md                 # commit message format, any language
@@ -36,6 +37,7 @@ code-standards/
     commit/SKILL.md          # review, fix, split, commit
   templates/
     STANDARDS.local.md       # per-project facts and overrides
+    TODO.md                  # planned work (starting point)
     rust/                    # rustfmt, clippy, taplo (managed); lints, toolchain,
                              #   justfile, deny (starting points)
     web/justfile             # justfile for projects without Rust (starting point)
@@ -67,6 +69,6 @@ The router holds no rules, so nothing else changes.
 
 ## Rules for the rules
 
-- Every rule has a permanent id (`S-…`, `P-…`, `T-…`, `W-…`, `D-…`, `TEST-…`, `A-…`, `J-…`, `DEV-…`), a reason and an *Enforced* line. Never renumber or reuse an id: reviews cite them.
+- Every rule has a permanent id (`S-…`, `P-…`, `T-…`, `W-…`, `D-…`, `TEST-…`, `A-…`, `J-…`, `DEV-…`, `PLAN-…`), a reason and an *Enforced* line. Never renumber or reuse an id: reviews cite them.
 - A rule that a tool can enforce gets its config in `templates/`, and its *Enforced* line names the setting. Changing a managed template changes every project at its next update.
 - Nothing project-specific goes in here. Examples that name a real project's types are fine as illustrations.
