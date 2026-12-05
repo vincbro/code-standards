@@ -53,6 +53,15 @@ Go through every rule in `STYLE.md` whose *Enforced* line includes "review". Re-
 - Missing docs where they matter: a type's purpose or invariants, a promise the signature doesn't show, a public function that can panic without `# Panics`.
 - `//` text that documents an item and belongs in `///`.
 
+**S-STATES / S-NEWTYPE / S-NO-SENTINEL / S-PRECONDITION**
+- Several `bool` or `Option` fields with combinations that mean nothing.
+- Two values of one type that a caller could swap.
+- A magic value standing for "none".
+- An `Option` parameter the function only returns early on.
+
+**S-WILDCARD**
+- A `_` arm over one of the project's own enums.
+
 **S-FIELDS**
 - A stateful struct with any non-private field: `pub`, `pub(crate)` or `pub(super)`.
 - Any struct that mixes visibilities, including `pub(crate)` mixed with private, which clippy's `partial_pub_fields` misses.

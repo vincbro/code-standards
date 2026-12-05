@@ -304,6 +304,57 @@ Every function whose result is the point of calling it gets `#[must_use]`.
 
 *Enforced:* lint (`clippy::must_use_candidate`, `double_must_use`).
 
+### S-STATES: No field combinations that mean nothing
+
+Two or more `bool` or `Option` fields of which only some combinations are valid become an `enum`.
+
+*Why:* a state that can't be written needs no check and can't be reached by a bug.
+
+```rust
+// Bad
+struct Job { is_running: bool, started_at: Option<Instant> }
+// Good
+enum Job { Waiting, Running { started_at: Instant } }
+```
+
+*Enforced:* review. [DESIGN.md](../DESIGN.md) asks the broader question (`D-STATES`).
+
+### S-NEWTYPE: Values that can be mixed up get their own types
+
+When a function or struct takes two values of one type that could be swapped without anyone noticing, give them their own types. A lone number needs none.
+
+```rust
+// Bad: the two ids can be swapped and it compiles
+fn transfer(from: u64, to: u64, amount: u64);
+// Good
+fn transfer(from: AccountId, to: AccountId, amount: Cents);
+```
+
+*Why:* the compiler then catches the swap.
+
+*Enforced:* review.
+
+### S-NO-SENTINEL: Absence is an `Option`
+
+No `usize::MAX`, `""` or `0` standing for "none", unless a measurement says so (`P-MEASURE`) and a comment says what the value means.
+
+*Why:* a caller can forget to check a sentinel, but not an `Option`.
+
+*Enforced:* review.
+
+### S-PRECONDITION: Ask for what you need in the parameter type
+
+```rust
+// Bad
+fn load(path: Option<&Path>) { let Some(path) = path else { return }; … }
+// Good
+fn load(path: &Path);
+```
+
+*Why:* the signature says what is needed, and the caller, who knows why it might be missing, decides what to do.
+
+*Enforced:* review.
+
 ---
 
 ## Implementation
@@ -351,6 +402,19 @@ Put it on the smallest item that needs it, never at the crate level. A workspace
 *Why:* simple, and it never breaks the build. Keeping it local keeps the exception visible where it applies.
 
 *Enforced:* review.
+
+### S-WILDCARD: Match your own enums without `_`
+
+```rust
+// Bad: a new variant silently does nothing
+match command { Command::Start => start(), _ => {} }
+// Good: the compiler points here when a variant is added
+match command { Command::Start => start(), Command::Stop | Command::Status => {} }
+```
+
+*Why:* adding a variant should list every place that has to decide about it.
+
+*Enforced:* review. Other crates' enums may need a `_`.
 
 ---
 
