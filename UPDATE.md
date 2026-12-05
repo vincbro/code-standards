@@ -23,7 +23,7 @@ The check only fetches. It never changes the pin, the working tree or the skills
 
 1. Show what's coming: `git -C code-standards log --oneline HEAD..FETCH_HEAD`.
 2. Run `git submodule update --remote code-standards`.
-3. If the check said `skills-changed`, redo step 5a of `SETUP.md` (copy the two skills, rewrite the marker).
+3. If the check said `skills-changed`, redo step 5a of `SETUP.md` (copy the skills, rewrite the marker).
 4. In a Rust project, run `just standards`. For each managed file it names, copy the new one from `code-standards/templates/` (table in step 5b of `SETUP.md`). If the lints in `templates/rust/lints.toml` changed, diff them against the project's `[workspace.lints]` and tell the person; that table is the project's, so don't overwrite it.
 5. Read the log from step 1 for new or changed rule ids and tell the person which, since the code under review may now violate them.
 6. Leave the new pin (and any re-copied skills) uncommitted for the person, or commit them with the `commit` skill as `standards: update code-standards`. Don't push.

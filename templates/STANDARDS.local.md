@@ -9,6 +9,12 @@ What is specific to this project. The shared rules are in `code-standards/`. Whe
 - **Commit-message check** (takes a message file; leave out if there is none):
 - **Benchmarks** (for P-MEASURE):
 
+## Architecture
+
+The boundaries a design review holds the code to, such as which part may do I/O. Link to the README if it says them.
+
+-
+
 ## Hot paths
 
 The code that runs per event or per frame, by name. `PERFORMANCE.md` rules about hot paths apply to these and what they call.

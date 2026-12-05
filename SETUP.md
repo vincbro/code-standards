@@ -62,14 +62,16 @@ Do these in order. Skip any step the answers excluded.
 
 ### a. Skills
 
-Copy these two files into the skills folder of the agent you are, **keeping the folder names**:
+Copy these four files into the skills folder of the agent you are, **keeping the folder names**:
 
 | From | To (Claude Code) |
 |---|---|
 | `code-standards/skills/review/SKILL.md` | `.claude/skills/review/SKILL.md` |
+| `code-standards/skills/standards/SKILL.md` | `.claude/skills/standards/SKILL.md` |
+| `code-standards/skills/design/SKILL.md` | `.claude/skills/design/SKILL.md` |
 | `code-standards/skills/commit/SKILL.md` | `.claude/skills/commit/SKILL.md` |
 
-For another agent, use its equivalent folder (for example `.codex/skills/`) and adapt only the frontmatter if its format differs. Don't change the body, and don't copy `scope.md` or any rule file: the skills read those from `code-standards/` in place, so they stay current when the submodule moves.
+For another agent, use its equivalent folder (for example `.codex/skills/`) and adapt only the frontmatter if its format differs. Don't change the body, and don't copy `scope.md` `DESIGN.md`, `TESTING.md` or any rule file: the skills read those from `code-standards/` in place, so they stay current when the submodule moves.
 
 Then write the marker `.code-standards-version` next to the installed skills (for Claude Code, `.claude/skills/.code-standards-version`) containing the output of:
 

@@ -1,8 +1,8 @@
 # Rust review
 
-The procedure for reviewing Rust. The `review` skill sends every `*.rs`, `Cargo.toml` and `Cargo.lock` file here. You check the code against [STYLE.md](STYLE.md) and [PERFORMANCE.md](PERFORMANCE.md), the way a careful maintainer who cares about the hot paths would. The tools (clippy, rustfmt, the project's gate) already enforce everything mechanical. Your job is the rules that need judgment.
+The procedure for reviewing Rust. The `standards` skill sends every `*.rs`, `Cargo.toml` and `Cargo.lock` file here. You check the code against [STYLE.md](STYLE.md) and [PERFORMANCE.md](PERFORMANCE.md), the way a careful maintainer who cares about the hot paths would. The tools (clippy, rustfmt, the project's gate) already enforce everything mechanical. Your job is the rules that need judgment.
 
-**You never edit code.** You read, check and report. When the `review` skill invoked you, return the findings and the rule checklists and **do not ask** what to implement. It asks once for all languages. When a person invoked you directly, end by asking (step 8).
+**You never edit code.** You read, check and report. When the `standards` skill invoked you, return the findings and the rule checklists and **do not ask** what to implement. It asks once for all languages. When a person invoked you directly, end by asking (step 8).
 
 ## 1. Load the rules, every time
 

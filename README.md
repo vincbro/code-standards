@@ -9,6 +9,8 @@ code-standards/
   SETUP.md                   # agent-facing: detect, ask, install, verify
   UPDATE.md                  # agent-facing: check for and apply updates
   COMMITS.md                 # commit message format, any language
+  DESIGN.md                  # D-… rules: ownership, data, reuse, readability
+  TESTING.md                 # TEST-… rules: when to test and what is a good one
   scripts/check-update.sh    # read-only: is the project behind upstream?
   rust/
     PROJECT.md               # how a Rust project is laid out (the wend tree)
@@ -22,8 +24,10 @@ code-standards/
     REVIEW.md                # how to review Swift
     STYLE.md                 # W-… rules
   skills/
-    review/SKILL.md          # static router: files → language REVIEW.md
+    review/SKILL.md          # runs design and standards, one list
     review/scope.md          # what a review argument means
+    standards/SKILL.md       # static router: files → language REVIEW.md, and the gate
+    design/SKILL.md          # is the code in the right place and easy to read
     commit/SKILL.md          # review, fix, split, commit
   templates/
     STANDARDS.local.md       # per-project facts and overrides
@@ -39,7 +43,7 @@ code-standards/
 git submodule add git@github.com:vincbro/code-standards.git code-standards
 ```
 
-Then ask your agent to follow `code-standards/SETUP.md`. It detects what the repo already shows, asks the rest in two short question batches (languages, public or private, license, commit hook, and only what is still open), prints its plan, then installs and runs `just check`. It copies the two skills into its own skills folder (`.claude/skills/`, `.codex/skills/`, …). The copies hold no rules: they point at `code-standards/`, so bumping the submodule updates the rules everywhere. Only a change to a skill itself needs a re-copy. Every `review` checks for a newer version and offers to update (`UPDATE.md`); it never applies one on its own.
+Then ask your agent to follow `code-standards/SETUP.md`. It detects what the repo already shows, asks the rest in two short question batches (languages, public or private, license, commit hook, and only what is still open), prints its plan, then installs and runs `just check`. It copies the skills into its own skills folder (`.claude/skills/`, `.codex/skills/`, …). The copies hold no rules: they point at `code-standards/`, so bumping the submodule updates the rules everywhere. Only a change to a skill itself needs a re-copy. Every `review` checks for a newer version and offers to update (`UPDATE.md`); it never applies one on its own.
 
 The rules are enforced by config, not goodwill. The agent copies the Rust tooling from `templates/` (`SETUP.md` step 5b): `rustfmt.toml`, `clippy.toml` and `taplo.toml` are *managed*, so every project formats and lints the same, and `just standards` (part of `just check` and CI) fails when a project's copy drifts. The lint table, toolchain pin, `justfile`, `deny.toml` and CI workflow are starting points the project then owns.
 
@@ -48,12 +52,12 @@ Project-specific facts (the gate command, hot paths, known problems, overrides) 
 ## Add a language
 
 1. Make `<language>/` with its rule files and a `REVIEW.md` that says how to check them and what to report. Follow `rust/REVIEW.md`.
-2. Add one row to the table in `skills/review/SKILL.md`.
+2. Add one row to the table in `skills/standards/SKILL.md`.
 
 The router holds no rules, so nothing else changes.
 
 ## Rules for the rules
 
-- Every rule has a permanent id (`S-…`, `P-…`, `T-…`, `W-…`), a reason and an *Enforced* line. Never renumber or reuse an id: reviews cite them.
+- Every rule has a permanent id (`S-…`, `P-…`, `T-…`, `W-…`, `D-…`, `TEST-…`), a reason and an *Enforced* line. Never renumber or reuse an id: reviews cite them.
 - A rule that a tool can enforce gets its config in `templates/`, and its *Enforced* line names the setting. Changing a managed template changes every project at its next update.
 - Nothing project-specific goes in here. Examples that name a real project's types are fine as illustrations.

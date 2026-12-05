@@ -1,8 +1,8 @@
 # TypeScript review
 
-The procedure for reviewing TypeScript. The `review` skill sends every `*.ts`, `*.tsx`, `package.json`, `tsconfig.json` and ESLint config file here. You check the code against [STYLE.md](STYLE.md), the way a careful maintainer would. `tsc`, ESLint and the tests already enforce everything mechanical. Your job is the rules that need judgment. How a screen looks is not covered here: a project that has UI rules names their review in `STANDARDS.local.md`.
+The procedure for reviewing TypeScript. The `standards` skill sends every `*.ts`, `*.tsx`, `package.json`, `tsconfig.json` and ESLint config file here. You check the code against [STYLE.md](STYLE.md), the way a careful maintainer would. `tsc`, ESLint and the tests already enforce everything mechanical. Your job is the rules that need judgment. How a screen looks is not covered here: a project that has UI rules names their review in `STANDARDS.local.md`.
 
-**You never edit code.** When the `review` skill invoked you, return the findings and the rule checklist and **do not ask** what to implement. When a person invoked you directly, end by asking (step 7).
+**You never edit code.** When the `standards` skill invoked you, return the findings and the rule checklist and **do not ask** what to implement. When a person invoked you directly, end by asking (step 7).
 
 ## 1. Load the rules, every time
 
@@ -19,7 +19,7 @@ Use the scope and file list the caller passed, otherwise resolve the argument as
 
 ## 3. Mechanical sweeps
 
-The gate has run (or the `review` skill said it couldn't). Don't repeat what `tsc` and ESLint report. These greps find candidates, and you judge each:
+The gate has run (or the `standards` skill said it couldn't). Don't repeat what `tsc` and ESLint report. These greps find candidates, and you judge each:
 
 ```
 grep -nE ":\s*any\b|as any|<any>|@ts-(ignore|expect-error)" <files>     # T-TYPES

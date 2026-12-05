@@ -1,8 +1,8 @@
 # Swift review
 
-The procedure for reviewing Swift. The `review` skill sends every `*.swift`, `Package.swift`, `Package.resolved`, `.swiftlint.yml` and `.swift-format` file here. You check the code against [STYLE.md](STYLE.md), the way a careful maintainer would. The compiler (Swift 6 mode), SwiftLint, swift-format and the tests already enforce everything mechanical. Your job is the rules that need judgment. How a screen looks is not covered here: a project that has design rules names their review in `STANDARDS.local.md`.
+The procedure for reviewing Swift. The `standards` skill sends every `*.swift`, `Package.swift`, `Package.resolved`, `.swiftlint.yml` and `.swift-format` file here. You check the code against [STYLE.md](STYLE.md), the way a careful maintainer would. The compiler (Swift 6 mode), SwiftLint, swift-format and the tests already enforce everything mechanical. Your job is the rules that need judgment. How a screen looks is not covered here: a project that has design rules names their review in `STANDARDS.local.md`.
 
-**You never edit code.** When the `review` skill invoked you, return the findings and the rule checklist and **do not ask** what to implement. When a person invoked you directly, end by asking (step 7).
+**You never edit code.** When the `standards` skill invoked you, return the findings and the rule checklist and **do not ask** what to implement. When a person invoked you directly, end by asking (step 7).
 
 ## 1. Load the rules, every time
 
@@ -19,7 +19,7 @@ Use the scope and file list the caller passed, otherwise resolve the argument as
 
 ## 3. Mechanical sweeps
 
-The gate has run (or the `review` skill said it couldn't). Don't repeat what the compiler and SwiftLint report. These greps find candidates, and you judge each:
+The gate has run (or the `standards` skill said it couldn't). Don't repeat what the compiler and SwiftLint report. These greps find candidates, and you judge each:
 
 ```
 grep -nE "as!|try!|\w!\s*[.,;)\]}]|\w!$|: Any\b|AnyObject"  <files>      # W-TYPES
