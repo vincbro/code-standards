@@ -102,6 +102,8 @@ Only if Rust was selected. The rules are enforced by config, so a Rust project i
 | `templates/rust/deny.toml` | `deny.toml` | `[licenses] allow` from the License answer; the binary crates under the `anyhow` ban. |
 | `templates/github/ci.yml` | `.github/workflows/ci.yml` | **Public projects only.** Drop the `msrv` job if there is no `rust-version`, and the `commits` job if the hook was declined. |
 
+For a new project, or one that doesn't follow it yet, `code-standards/rust/PROJECT.md` shows the layout the pieces above fit into: the workspace, the crate split, the root `Cargo.toml` and the documents. Point the person at it; don't restructure an existing project unasked.
+
 ### c. Other languages
 
 TypeScript and Swift have rules and a review procedure but no tooling templates yet. Install nothing for them beyond steps a, d and e.

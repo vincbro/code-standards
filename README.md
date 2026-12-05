@@ -11,6 +11,7 @@ code-standards/
   COMMITS.md                 # commit message format, any language
   scripts/check-update.sh    # read-only: is the project behind upstream?
   rust/
+    PROJECT.md               # how a Rust project is laid out (the wend tree)
     REVIEW.md                # how to review Rust: style + performance
     STYLE.md                 # S-… rules
     PERFORMANCE.md           # P-… rules
