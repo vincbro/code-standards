@@ -1,0 +1,83 @@
+# Starting point from code-standards/templates/web/justfile. The recipes wrap the package.json
+# scripts, which hold the commands (code-standards/tooling/JUST.md J-WRAP). Add the project's own
+# below them. `just check` is the gate in STANDARDS.local.md.
+set shell := ["bash", "-uc"]
+
+# List available recipes
+default:
+    @just --list
+
+# Everything a fresh clone needs: submodules, dependencies and git hooks
+setup:
+    git submodule update --init
+    bun install
+    @[ -n "${CI:-}" ] || just hooks
+
+# Run everything for local work (with two or more processes, see DEV-COMPOSE)
+dev:
+    bun run dev
+
+# The gate: run it before you push
+check: standards
+    bun run check
+
+# Format everything
+fmt:
+    bun run fmt
+
+# Apply automatic lint fixes, then format
+fix:
+    bun run fix
+
+# Run the tests
+test:
+    bun run test
+
+# Build the project
+build:
+    bun run build
+
+# Fail if a managed git hook differs from code-standards/templates
+standards:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    [ -d code-standards/templates ] || { echo "code-standards submodule missing: git submodule update --init" >&2; exit 1; }
+    status=0
+    for hook in commit-msg pre-push; do
+        diff -q "code-standards/templates/githooks/$hook" ".githooks/$hook" >/dev/null 2>&1 \
+            || { echo ".githooks/$hook differs from code-standards/templates/githooks/$hook: copy it over, or change it upstream" >&2; status=1; }
+    done
+    exit $status
+
+# Use the hooks in .githooks: commit-msg checks the message, pre-push runs `just check`
+hooks:
+    git config core.hooksPath .githooks
+
+# Fail on a commit message that breaks code-standards/COMMITS.md S-COMMITS: just commit-msg <file>
+commit-msg file:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    # Comments and the diff `git commit -v` appends aren't part of the message
+    message=$(sed '/^# ------------------------ >8 ------------------------$/,$d' {{ quote(file) }} | grep -v '^#' || true)
+    subject=$(printf '%s\n' "$message" | head -n 1)
+    fail() { printf 'commit message: %s\n  %s\nSee code-standards/COMMITS.md S-COMMITS.\n' "$1" "$subject" >&2; exit 1; }
+    # Merges and fixups are rewritten or generated, not written
+    [[ "$subject" =~ ^(Merge|fixup!|squash!|amend!) ]] && exit 0
+    [[ "$subject" =~ ^[a-z0-9][a-z0-9_/-]*(,\ [a-z0-9][a-z0-9_/-]*)*:\ [^\ ] ]] || fail "first line must be 'area: summary', area lowercase"
+    summary=${subject#*: }
+    [[ "$summary" =~ ^[a-z0-9\`] ]] || fail "summary must start lowercase (or with \`code\`)"
+    [[ "$subject" != *. ]] || fail "first line must not end with a period"
+    (( ${#subject} <= 72 )) || fail "first line is ${#subject} characters, at most 72"
+    second=$(printf '%s\n' "$message" | sed -n 2p)
+    [[ -z "$second" ]] || fail "second line must be blank"
+
+# Check every commit since `base` against code-standards/COMMITS.md S-COMMITS: just commits [base]
+commits base="origin/main":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    status=0
+    for commit in $(git rev-list --no-merges {{ quote(base) }}..HEAD); do
+        git log -1 --format=%B "$commit" > "${TMPDIR:-/tmp}/commit-msg"
+        just commit-msg "${TMPDIR:-/tmp}/commit-msg" || { echo "  in $(git log -1 --format=%h "$commit")" >&2; status=1; }
+    done
+    exit $status

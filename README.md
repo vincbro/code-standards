@@ -6,12 +6,17 @@ One place for the coding rules and the agent skills that enforce them, shared by
 
 ```
 code-standards/
+  AGENTS.md                  # A-… rules: how an agent works, and what to read when
   SETUP.md                   # agent-facing: detect, ask, install, verify
   UPDATE.md                  # agent-facing: check for and apply updates
   COMMITS.md                 # commit message format, any language
   DESIGN.md                  # D-… rules: ownership, data, reuse, readability
   TESTING.md                 # TEST-… rules: when to test and what is a good one
   scripts/check-update.sh    # read-only: is the project behind upstream?
+  tooling/
+    JUST.md                  # J-… rules: justfiles
+    DEV.md                   # DEV-… rules: process-compose, services, default stack
+    REVIEW.md                # how to review those files
   rust/
     PROJECT.md               # how a Rust project is laid out (the wend tree)
     REVIEW.md                # how to review Rust: style + performance
@@ -33,7 +38,11 @@ code-standards/
     STANDARDS.local.md       # per-project facts and overrides
     rust/                    # rustfmt, clippy, taplo (managed); lints, toolchain,
                              #   justfile, deny (starting points)
-    githooks/commit-msg      # S-COMMITS hook (managed)
+    web/justfile             # justfile for projects without Rust (starting point)
+    just/db/justfile         # Postgres recipes (starting point)
+    process-compose.yaml     # dev processes with health checks (starting point)
+    compose.yaml             # local Postgres (starting point)
+    githooks/                # commit-msg and pre-push hooks (managed)
     github/ci.yml            # CI workflow, starting point (public projects only)
 ```
 
@@ -58,6 +67,6 @@ The router holds no rules, so nothing else changes.
 
 ## Rules for the rules
 
-- Every rule has a permanent id (`S-…`, `P-…`, `T-…`, `W-…`, `D-…`, `TEST-…`), a reason and an *Enforced* line. Never renumber or reuse an id: reviews cite them.
+- Every rule has a permanent id (`S-…`, `P-…`, `T-…`, `W-…`, `D-…`, `TEST-…`, `A-…`, `J-…`, `DEV-…`), a reason and an *Enforced* line. Never renumber or reuse an id: reviews cite them.
 - A rule that a tool can enforce gets its config in `templates/`, and its *Enforced* line names the setting. Changing a managed template changes every project at its next update.
 - Nothing project-specific goes in here. Examples that name a real project's types are fine as illustrations.

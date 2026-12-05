@@ -1,0 +1,38 @@
+# Starting point from code-standards/templates/just/db: `mod db 'just/db'` in the root justfile.
+# The database is the `postgres` service in compose.yaml. Migrations use the sqlx CLI.
+
+# Recipes act on the repo root, not on this directory
+set working-directory := '../..'
+set dotenv-path := '../../.env'
+
+database_url := env('DATABASE_URL', 'postgres://app:app@127.0.0.1:55432/app')
+migration_dir := 'migrations'
+
+# List the database recipes
+default:
+    @just --list db
+
+# Start the database and wait until it is healthy
+up:
+    docker compose up --detach --wait postgres
+
+# Stop the database; your data survives
+down:
+    docker compose down
+
+# Open psql on the database
+psql:
+    docker compose exec postgres psql -U app -d app
+
+# Apply pending migrations
+migrate:
+    sqlx migrate run --source {{ migration_dir }} --database-url {{ quote(database_url) }}
+
+# Create a migration: just db migration "add users"
+migration name:
+    sqlx migrate add --source {{ migration_dir }} {{ quote(name) }}
+
+# Wipe the database, bring it back and apply the migrations
+[confirm("this deletes all local data. continue? [y/N]")]
+reset: && up migrate
+    docker compose down --volumes

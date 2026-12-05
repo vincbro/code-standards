@@ -1,0 +1,41 @@
+# Starting point from code-standards/templates/process-compose.yaml (tooling/DEV.md).
+# `just dev` starts everything in order: Postgres, the migrations, the API, then the web app.
+# Stopping it (Ctrl-C) stops all four. Rename, add or drop processes to fit the project.
+version: "0.5"
+
+processes:
+  db:
+    command: docker compose up postgres
+    readiness_probe:
+      exec:
+        command: docker compose exec -T postgres pg_isready -U app
+      period_seconds: 2
+      failure_threshold: 30
+
+  migrate:
+    command: just db migrate
+    depends_on:
+      db:
+        condition: process_healthy
+    availability:
+      restart: "no"
+
+  api:
+    command: just api
+    depends_on:
+      migrate:
+        condition: process_completed_successfully
+    readiness_probe:
+      http_get:
+        host: 127.0.0.1
+        port: 3000
+        path: /health
+      period_seconds: 2
+      # High, so a cold build isn't reported as a failure
+      failure_threshold: 300
+
+  web:
+    command: just web
+    depends_on:
+      api:
+        condition: process_healthy

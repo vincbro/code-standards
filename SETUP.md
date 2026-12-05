@@ -22,6 +22,8 @@ Read the repo and write down these facts. Each one either settles a question in 
 | Existing tooling | which of `rustfmt.toml`, `.rustfmt.toml`, `clippy.toml`, `taplo.toml`, `deny.toml`, `rust-toolchain.toml`, `justfile`, `.githooks/`, `.github/workflows/`, `STANDARDS.local.md`, `AGENTS.md` already exist |
 | Agent skills folder | `.claude/skills/` or `.codex/skills/` (default to the agent you are) |
 | Benchmarks | a `benches/` folder, or `[[bench]]` in `Cargo.toml` |
+| Dev processes | binaries that serve or work, `dev` scripts in each `package.json`, services in `compose.yaml` / `docker-compose.yml`, an existing `process-compose.yaml` |
+| Database | a Compose service, a migrations folder, a database crate or package |
 
 A new, empty project has no languages to detect: ask in batch 1.
 
@@ -36,7 +38,7 @@ Skip any question whose answer step 2 settled for certain, and say what you assu
 | Languages | Which languages does this project use? | Rust, TypeScript, Swift (detected ones first, marked Recommended) | yes |
 | Visibility | Is this repo public or private? | Public (gets the CI workflow), Private (no CI; `just check` before a push is the gate) | no |
 | License | Which license does the project ship under? (sets the cargo-deny allow list) | MIT OR Apache-2.0 (Recommended, the shared default), MIT, Apache-2.0, Other (the person describes it) | no |
-| Hooks | Install the commit-message hook? (rejects commits that break `COMMITS.md`) | Yes (Recommended), No | no |
+| Hooks | Install the git hooks? (commit-msg rejects messages that break `COMMITS.md`, pre-push runs `just check`) | Yes (Recommended), No | no |
 
 Ask the License question only if Rust is selected. A copyleft or proprietary answer under "Other" means the default `[licenses] allow` list is wrong: write the list the person describes and ask nothing further.
 
@@ -92,7 +94,8 @@ Only if Rust was selected. The rules are enforced by config, so a Rust project i
 | `templates/rust/rustfmt.toml` | `rustfmt.toml` |
 | `templates/rust/clippy.toml` | `clippy.toml` |
 | `templates/rust/taplo.toml` | `taplo.toml` |
-| `templates/githooks/commit-msg` | `.githooks/commit-msg` (keep it executable; only if the hook was wanted) |
+| `templates/githooks/commit-msg` | `.githooks/commit-msg` (keep it executable; only if the hooks were wanted) |
+| `templates/githooks/pre-push` | `.githooks/pre-push` (the same) |
 
 **Starting points.** Copy once, then they belong to the project. Merge instead of overwriting if the project already has one, and say what you merged.
 
@@ -100,7 +103,7 @@ Only if Rust was selected. The rules are enforced by config, so a Rust project i
 |---|---|---|
 | `templates/rust/lints.toml` | the root `Cargo.toml` | Paste the tables, and add `[lints] workspace = true` to every member crate. Fix or allow, with a reason, what the lints now report. |
 | `templates/rust/rust-toolchain.toml` | `rust-toolchain.toml` | Keep the pin, or set the project's. |
-| `templates/rust/justfile` | `justfile` | Add the project's own recipes (run, bench, ...) below the shared ones. Without the hook, drop the `hooks` recipe and the `hooks` call in `toolchain`. |
+| `templates/rust/justfile` | `justfile` | Add the project's own recipes (run, bench, ...) below the shared ones. Without the hooks, drop the `hooks` recipe, the `hooks` call in `toolchain` and both hooks from `standards`. |
 | `templates/rust/deny.toml` | `deny.toml` | `[licenses] allow` from the License answer; the binary crates under the `anyhow` ban. |
 | `templates/github/ci.yml` | `.github/workflows/ci.yml` | **Public projects only.** Drop the `msrv` job if there is no `rust-version`, and the `commits` job if the hook was declined. |
 
@@ -108,26 +111,40 @@ For a new project, or one that doesn't follow it yet, `code-standards/rust/PROJE
 
 ### c. Other languages
 
-TypeScript and Swift have rules and a review procedure but no tooling templates yet. Install nothing for them beyond steps a, d and e.
+TypeScript and Swift have rules and a review procedure but no lint or format templates yet. They get steps a, d, e and f.
 
 ### d. The local file
 
-If `STANDARDS.local.md` doesn't exist at the project root, copy `code-standards/templates/STANDARDS.local.md` there and fill it in from the project: its gate command (`just check` for Rust), its commit-message check (`just commit-msg`, if the hook was installed), the hot paths and benchmark command from the Performance answer. Leave a section out rather than guessing.
+If `STANDARDS.local.md` doesn't exist at the project root, copy `code-standards/templates/STANDARDS.local.md` there and fill it in from the project: its gate command (`just check`), its commit-message check (`just commit-msg`, if the hooks were installed), the hot paths and benchmark command from the Performance answer. Leave a section out rather than guessing.
 
 ### e. Point `AGENTS.md` at it
 
-Add this to the project's `AGENTS.md` (create it if there is none), once:
+Add this to the project's `AGENTS.md` (create it if there is none), once. Replace an older version of the section. Remove lines elsewhere in the file that only repeat `code-standards/AGENTS.md`, and tell the person which:
 
 ```
 ## Code standards
 
-Rules live in `code-standards/` (a submodule). Read `code-standards/<language>/` before writing or reviewing code in that language, and `STANDARDS.local.md` for what is specific to this project.
+Rules live in `code-standards/` (a submodule). Read `code-standards/AGENTS.md` before starting any task: it says how to work here and which rules to read. Read `code-standards/<language>/` before writing or reviewing code in that language, and `STANDARDS.local.md` for what is specific to this project.
 Use the `review` skill to review a change and the `commit` skill to commit. Run `review` on your own changes before you call any code change done.
 ```
 
+### f. Commands and local development (every project)
+
+Follow `code-standards/tooling/JUST.md` and `DEV.md`. Merge into what exists, keep the project's own recipes, and never overwrite a justfile, `process-compose.yaml` or `compose.yaml`.
+
+| When | From | To |
+|---|---|---|
+| No Rust | `templates/web/justfile` | `justfile`. It expects `check`, `fmt`, `fix`, `test`, `build` and `dev` scripts in `package.json`: add the missing ones, or drop the recipe. For a project with neither Rust nor `package.json`, keep the J-NAMES recipes and call its own tools. |
+| Rust and a web app | the `justfile` from step b | Add the web app's scripts as recipes or a `just/web` module, and put its check in `check`. |
+| Hooks wanted | `templates/githooks/` | `.githooks/`, executable. |
+| A Postgres database | `templates/compose.yaml`, `templates/just/db/justfile` | `compose.yaml`, `just/db/justfile` with `mod db 'just/db'`. Set the name, port and migration folder. |
+| Two or more dev processes | `templates/process-compose.yaml` | `process-compose.yaml`, with the processes step 2 found. Make `dev` run `process-compose -f process-compose.yaml up`. |
+
+In an existing project, list where it differs from the `J-…` and `DEV-…` rules and offer the changes; renaming recipes can break CI and habits, so don't do it unasked. The CI template is Rust-only: a project without Rust gets none.
+
 ## 6. Verify
 
-For a Rust project, run `just toolchain` (installs the pinned Rust, the nightly rustfmt, the cargo tools and the git hooks), then `just standards` and `just check`. Report the result as it is. New lints rarely pass on an existing codebase: if `just check` fails, summarise the failures by lint and offer to fix them, but don't do it unasked, and never loosen the managed files to make it pass.
+Run `just setup` (toolchains, dependencies and git hooks), then `just standards` and `just check`. If there is a `process-compose.yaml`, check it with `process-compose -f process-compose.yaml up --dry-run`. Report the result as it is. New lints rarely pass on an existing codebase: if `just check` fails, summarise the failures by lint and offer to fix them, but don't do it unasked, and never loosen the managed files to make it pass.
 
 Finish with a short summary: what was installed, what was skipped and why, and the one next step for the person (usually "review and commit `code-standards`, the skills and the tooling"; the `commit` skill can do it).
 

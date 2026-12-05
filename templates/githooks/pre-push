@@ -1,0 +1,3 @@
+#!/bin/sh
+# Managed by code-standards. The gate runs before every push (tooling/JUST.md J-GATE).
+exec just check

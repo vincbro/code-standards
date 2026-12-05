@@ -10,6 +10,11 @@ fmt_toolchain := "nightly-2026-10-13"
 default:
     @just --list
 
+# Everything a fresh clone needs: submodules, toolchains, cargo tools and git hooks
+setup:
+    git submodule update --init
+    just toolchain
+
 # Build the workspace
 build:
     cargo build --workspace
@@ -28,18 +33,18 @@ fix:
 # The CI gate: run it before you push
 check: standards fmt-check clippy doc test deps
 
-# The CI gate with every property test run for 40000 cases instead of 256, which takes
-# a few minutes: run it before a release and after touching a stateful type
+# The gate with 40000 cases per property test: before a release or after touching a stateful type
 check-full: standards fmt-check clippy doc test-full deps
 
-# Fail if a managed config file (rustfmt.toml, clippy.toml, taplo.toml, .githooks/commit-msg)
-# differs from code-standards/templates: those are changed upstream, never in the project
+# Managed files are changed upstream, never in the project.
+
+# Fail if a managed config file or git hook differs from code-standards/templates
 standards:
     #!/usr/bin/env bash
     set -euo pipefail
     [ -d code-standards/templates ] || { echo "code-standards submodule missing: git submodule update --init" >&2; exit 1; }
     status=0
-    for pair in rust/rustfmt.toml:rustfmt.toml rust/clippy.toml:clippy.toml rust/taplo.toml:taplo.toml githooks/commit-msg:.githooks/commit-msg; do
+    for pair in rust/rustfmt.toml:rustfmt.toml rust/clippy.toml:clippy.toml rust/taplo.toml:taplo.toml githooks/commit-msg:.githooks/commit-msg githooks/pre-push:.githooks/pre-push; do
         diff -q "code-standards/templates/${pair%%:*}" "${pair#*:}" >/dev/null 2>&1 \
             || { echo "${pair#*:} differs from code-standards/templates/${pair%%:*}: copy it over, or change it upstream" >&2; status=1; }
     done
@@ -67,21 +72,23 @@ test:
 test-full:
     PROPTEST_CASES=40000 cargo test --workspace --locked
 
-# Fail on unused dependencies, or on any cargo-deny check in deny.toml:
-# advisories, licenses, dependencies not shared through the workspace, sources
+# cargo-deny checks advisories, licenses, workspace sharing and sources.
+
+# Fail on unused dependencies or on any cargo-deny check in deny.toml
 deps:
     cargo machete
     cargo deny --locked check
 
-# Install the pinned toolchain from rust-toolchain.toml and the nightly rustfmt
-# `just fmt` uses, and off CI the cargo tools other recipes call (CI installs
-# those prebuilt) and the git hooks
+# That is rust-toolchain.toml's toolchain and the nightly rustfmt `just fmt` uses. CI installs
+# the cargo tools prebuilt.
+
+# Install the pinned toolchains, and off CI the cargo tools and git hooks
 toolchain:
     rustup toolchain install
     rustup toolchain install {{ fmt_toolchain }} --profile minimal --component rustfmt
     @[ -n "${CI:-}" ] || just _tools hooks
 
-# Use the hooks in .githooks: commit-msg checks code-standards/COMMITS.md S-COMMITS
+# Use the hooks in .githooks: commit-msg checks the message, pre-push runs `just check`
 hooks:
     git config core.hooksPath .githooks
 
